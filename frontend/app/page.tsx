@@ -27,6 +27,11 @@ export default function Home() {
   const [price, setPrice] = useState('');
   const [status, setStatus] = useState('Queue');
 
+  const [aiInput, setAiInput] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const [isDraftReady, setIsDraftReady] = useState(false);
+
   useEffect(() => {
     const savedToken = localStorage.getItem('accessToken');
     if (savedToken) {
@@ -96,6 +101,45 @@ export default function Home() {
     setCommissions([]);
   };
 
+  const handleGenerateDraft = async () => {
+    if (!token || !aiInput.trim()) return;
+
+    setAiLoading(true);
+    setAiError('');
+    setIsDraftReady(false);
+
+    try {
+      const res = await fetch(`${API_URL}/ai/parse-commission`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ text: aiInput }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        const errMsg = Array.isArray(data.message)
+          ? data.message[0]
+          : data.message;
+        setAiError(errMsg || 'Gagal memproses teks dengan AI.');
+        return;
+      }
+
+      setClientName(data.clientName);
+      setType(data.type);
+      setPrice(String(data.price));
+      setStatus(data.status);
+      setIsDraftReady(true);
+    } catch {
+      setAiError('Tidak dapat terhubung ke server AI.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   const handleAddCommission = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) return;
@@ -120,6 +164,8 @@ export default function Home() {
         setType('');
         setPrice('');
         setStatus('Queue');
+        setAiInput('');
+        setIsDraftReady(false);
         fetchCommissions(token);
       }
     } catch {
@@ -250,10 +296,41 @@ export default function Home() {
           </button>
         </div>
 
+        <div className="bg-slate-900 border border-indigo-500/40 rounded-xl p-5 mb-6">
+          <h2 className="font-semibold text-indigo-300 mb-2">
+            AI Smart Draft (Tempel Pesan Klien)
+          </h2>
+          <textarea
+            rows={3}
+            placeholder="Contoh: Halo kak, aku Raka mau pesen ilustrasi half body ya, budget sekitar 250000, masukin antrean dulu"
+            value={aiInput}
+            onChange={(e) => setAiInput(e.target.value)}
+            className="w-full p-3 rounded bg-slate-800 border border-slate-700 text-sm mb-3"
+          />
+          {aiError && (
+            <div className="mb-3 p-3 rounded bg-rose-950/60 border border-rose-700 text-rose-300 text-sm">
+              {aiError}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={handleGenerateDraft}
+            disabled={aiLoading || !aiInput.trim()}
+            className="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-sm font-semibold"
+          >
+            {aiLoading ? 'Memproses dengan AI...' : 'Isi Form dengan AI'}
+          </button>
+        </div>
+
         <form
           onSubmit={handleAddCommission}
           className="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-8 grid grid-cols-1 md:grid-cols-2 gap-4"
         >
+          {isDraftReady && (
+            <div className="md:col-span-2 p-3 rounded bg-amber-950/50 border border-amber-600/50 text-amber-300 text-sm">
+              Draf diisi oleh AI. Periksa kembali datanya sebelum menekan tombol Tambah Antrean.
+            </div>
+          )}
           <input
             type="text"
             placeholder="Nama Klien"
