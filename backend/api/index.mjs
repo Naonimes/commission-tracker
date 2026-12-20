@@ -1,8 +1,8 @@
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
-import express, { Request, Response } from 'express';
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/app.setup.js';
+import express from 'express';
+import { AppModule } from '../dist/app.module.js';
+import { configureApp } from '../dist/app.setup.js';
 
 const server = express();
 let isInitialized = false;
@@ -20,7 +20,7 @@ async function bootstrapServer() {
   return server;
 }
 
-export default async function handler(req: Request, res: Response) {
+export default async function handler(req, res) {
   const appServer = await bootstrapServer();
   return appServer(req, res);
 }
