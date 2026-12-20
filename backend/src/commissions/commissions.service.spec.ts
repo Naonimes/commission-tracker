@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { CommissionsService } from './commissions.service';
+import { CommissionsService } from './commissions.service.js';
 
 describe('CommissionsService', () => {
   let service: CommissionsService;

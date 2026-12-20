@@ -1,7 +1,7 @@
 import { Body, Controller, Post, UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { AiService } from './ai.service';
-import { ParseCommissionDto } from './parse-commission.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { AiService } from './ai.service.js';
+import { ParseCommissionDto } from './parse-commission.dto.js';
 
 @UseGuards(JwtAuthGuard)
 @Controller('ai')

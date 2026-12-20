@@ -10,8 +10,8 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { CommissionsService } from './commissions.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { CommissionsService } from './commissions.service.js';
 
 @UseGuards(JwtAuthGuard)
 @Controller('commissions')
