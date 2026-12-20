@@ -19,9 +19,14 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Token tidak ditemukan');
     }
 
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      throw new UnauthorizedException('Konfigurasi JWT_SECRET belum tersedia');
+    }
+
     try {
       const payload = await this.jwtService.verifyAsync(token, {
-        secret: process.env.JWT_SECRET || 'kunci-rahasia-commission-tracker-2026',
+        secret,
       });
       (request as any).user = payload;
     } catch {
